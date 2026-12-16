@@ -36,12 +36,13 @@ export default function Keypad({ calculator }) {
   };
 
   return (
-    <div className="grid grid-cols-4 gap-2 sm:gap-3" role="group" aria-label="Calculator keys">
+    <div className="keypad-grid grid grid-cols-4 gap-2 sm:gap-3" role="group" aria-label="Calculator keys">
       {KEYS.map((key) => (
         <Button
           key={key.id}
           label={key.label}
           variant={key.variant}
+          className="calculator-key"
           onClick={() => press(key)}
         />
       ))}

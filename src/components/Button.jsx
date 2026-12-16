@@ -9,11 +9,12 @@ const VARIANTS = {
     'bg-[#e0b15a] text-[#1c1408] hover:bg-[#e8c27a] dark:bg-[#e0b15a] dark:text-[#1c1408] dark:hover:bg-[#f0c27a]',
 };
 
-export default function Button({ label, variant = 'number', onClick, className = '' }) {
+export default function Button({ label, variant = 'number', onClick, className = '', ariaLabel }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      aria-label={ariaLabel}
       className={`min-h-14 touch-manipulation rounded-2xl text-lg font-medium shadow-sm transition duration-150 ease-out select-none hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c4923a] sm:min-h-16 sm:text-xl ${VARIANTS[variant]} ${className}`}
     >
       {label}

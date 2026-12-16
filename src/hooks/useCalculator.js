@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   evaluate,
   formatDisplay,
@@ -8,7 +8,11 @@ import {
 import {
   appendDigit,
   appendDot,
+  appendConstant,
+  appendFactorial,
+  appendFunction,
   appendOperator,
+  appendParenthesis,
   appendPercent,
   deleteLast,
   expressionToEvaluate,
@@ -16,14 +20,44 @@ import {
 } from '../utils/expression';
 
 const HISTORY_LIMIT = 50;
+const HISTORY_STORAGE_KEY = 'calculator-history';
+
+function readHistory() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY) || '[]');
+    if (!Array.isArray(saved)) return [];
+    return saved
+      .filter((item) =>
+        item && typeof item.id === 'string'
+        && typeof item.expression === 'string'
+        && typeof item.result === 'string'
+        && typeof item.plain === 'string'
+      )
+      .slice(0, HISTORY_LIMIT);
+  } catch {
+    return [];
+  }
+}
 
 export function useCalculator() {
   const [expression, setExpression] = useState('');
   const [justEvaluated, setJustEvaluated] = useState(false);
   const [lastResult, setLastResult] = useState(null);
-  const [history, setHistory] = useState([]);
+  const [history, setHistory] = useState(readHistory);
+  const [angleMode, setAngleMode] = useState('RAD');
 
-  const preview = useMemo(() => previewExpression(expression), [expression]);
+  useEffect(() => {
+    try {
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history));
+    } catch {
+      // History remains available for the current visit if storage is blocked.
+    }
+  }, [history]);
+
+  const preview = useMemo(
+    () => previewExpression(expression, { angleMode }),
+    [expression, angleMode],
+  );
 
   const displayExpression = !expression
     ? ''
@@ -38,6 +72,8 @@ export function useCalculator() {
       ? preview.error
       : formatDisplay(preview.value) ?? '0';
 
+  const continueFromResult = justEvaluated && lastResult ? lastResult.plain : null;
+
   const inputDigit = useCallback((digit) => {
     setJustEvaluated(false);
     setExpression((prev) => appendDigit(justEvaluated ? '' : prev, digit));
@@ -48,7 +84,29 @@ export function useCalculator() {
     setExpression((prev) => appendDot(justEvaluated ? '' : prev));
   }, [justEvaluated]);
 
-  const continueFromResult = justEvaluated && lastResult ? lastResult.plain : null;
+  const inputConstant = useCallback((constant) => {
+    setExpression((prev) => appendConstant(continueFromResult ?? prev, constant));
+    setJustEvaluated(false);
+  }, [continueFromResult]);
+
+  const inputScientificFunction = useCallback((name) => {
+    setExpression((prev) => appendFunction(continueFromResult ?? prev, name));
+    setJustEvaluated(false);
+  }, [continueFromResult]);
+
+  const inputFactorial = useCallback(() => {
+    setExpression((prev) => appendFactorial(continueFromResult ?? prev));
+    setJustEvaluated(false);
+  }, [continueFromResult]);
+
+  const inputParenthesis = useCallback((parenthesis) => {
+    setExpression((prev) => appendParenthesis(continueFromResult ?? prev, parenthesis));
+    setJustEvaluated(false);
+  }, [continueFromResult]);
+
+  const toggleAngleMode = useCallback(() => {
+    setAngleMode((current) => (current === 'RAD' ? 'DEG' : 'RAD'));
+  }, []);
 
   const inputOperator = useCallback((operator) => {
     setExpression((prev) => appendOperator(continueFromResult ?? prev, operator));
@@ -82,7 +140,7 @@ export function useCalculator() {
     const source = expressionToEvaluate(expression);
     if (!source) return;
 
-    const result = evaluate(source);
+    const result = evaluate(source, { angleMode });
     if (!result.ok) return;
 
     const text = formatDisplay(result.value);
@@ -93,16 +151,17 @@ export function useCalculator() {
     setLastResult({ text, plain });
     setJustEvaluated(true);
     setHistory((items) => [
-      { id: crypto.randomUUID(), expression: source, result: text, plain },
+      { id: crypto.randomUUID(), expression: source, result: text, plain, angleMode },
       ...items,
     ].slice(0, HISTORY_LIMIT));
-  }, [expression, justEvaluated]);
+  }, [angleMode, expression, justEvaluated]);
 
   const clearHistory = useCallback(() => setHistory([]), []);
 
   const recallHistory = useCallback((item) => {
     setExpression(item.expression);
     setLastResult({ text: item.result, plain: item.plain });
+    if (item.angleMode === 'DEG' || item.angleMode === 'RAD') setAngleMode(item.angleMode);
     setJustEvaluated(true);
   }, []);
 
@@ -113,6 +172,10 @@ export function useCalculator() {
     history,
     inputDigit,
     inputDot,
+    inputConstant,
+    inputScientificFunction,
+    inputFactorial,
+    inputParenthesis,
     inputOperator,
     inputPercent,
     toggleNegative,
@@ -121,5 +184,7 @@ export function useCalculator() {
     equals,
     clearHistory,
     recallHistory,
+    angleMode,
+    toggleAngleMode,
   };
 }

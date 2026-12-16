@@ -14,6 +14,9 @@ export function useKeyboard(handlers) {
       const { key } = event;
       const actions = handlersRef.current;
 
+      // Focused buttons should activate through their native Enter behavior.
+      if (key === 'Enter' && event.target instanceof HTMLButtonElement) return;
+
       if (/^[0-9]$/.test(key)) {
         event.preventDefault();
         actions.inputDigit(key);
@@ -27,6 +30,7 @@ export function useKeyboard(handlers) {
         x: '\u00d7',
         X: '\u00d7',
         '/': '\u00f7',
+        '^': '^',
       };
 
       if (operators[key]) {
@@ -44,6 +48,18 @@ export function useKeyboard(handlers) {
       if (key === '%') {
         event.preventDefault();
         actions.inputPercent();
+        return;
+      }
+
+      if (key === '(' || key === ')') {
+        event.preventDefault();
+        actions.inputParenthesis(key);
+        return;
+      }
+
+      if (key === '!') {
+        event.preventDefault();
+        actions.inputFactorial();
         return;
       }
 
