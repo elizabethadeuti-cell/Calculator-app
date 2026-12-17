@@ -6,10 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-<<<<<<< HEAD
-=======
     "test": "node ./scripts/verify.mjs",
->>>>>>> 8a9fbd8 (initial commit)
     "lint": "oxlint",
     "preview": "vite preview"
   },
