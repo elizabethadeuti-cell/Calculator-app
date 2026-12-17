@@ -177,9 +177,14 @@ button {
   }
 }
 
-.calculator-expression {
+.calculator-expression,
+.calculator-result {
   user-select: none;
   -webkit-user-select: none;
   caret-color: transparent !important;
+}
+
+.calculator-result {
+  font-feature-settings: "zero" 0;
 }
 

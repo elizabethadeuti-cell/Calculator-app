@@ -15,7 +15,7 @@ export default function Display({ expression, result, isError }) {
       <div className="result-scroll mt-2 overflow-x-auto" aria-live="polite" aria-atomic="true">
         <p
         contentEditable={false}
-        className={`w-max min-w-full whitespace-nowrap text-right font-mono tabular-nums ${
+        className={`calculator-result w-max min-w-full whitespace-nowrap text-right font-mono tabular-nums ${
           isError
             ? 'text-2xl text-rose-600 sm:text-3xl dark:text-rose-400'
             : 'text-4xl tracking-tight text-stone-900 sm:text-5xl dark:text-stone-50'
