@@ -1,10 +1,3 @@
-<<<<<<< HEAD
-import { evaluate, formatDisplay, formatPlain, previewExpression } from '../src/utils/calculate.js';
-import {
-  appendDigit,
-  appendDot,
-  appendOperator,
-=======
 import { evaluate, formatDisplay, formatExpression, formatPlain, previewExpression } from '../src/utils/calculate.js';
 import {
   appendDigit,
@@ -14,7 +7,6 @@ import {
   appendFunction,
   appendOperator,
   appendParenthesis,
->>>>>>> 8a9fbd8 (initial commit)
   appendPercent,
   deleteLast,
   expressionToEvaluate,
@@ -52,14 +44,6 @@ check('percent add', valueOf('50+10%'), 55);
 check('percent sub', valueOf(`50${MINUS}10%`), 45);
 check('percent mul', valueOf(`200${TIMES}10%`), 20);
 check('percent div', valueOf(`50${DIVIDE}10%`), 500);
-<<<<<<< HEAD
-check('chained percent', valueOf('100+10%+10%'), 111);
-check('negative', valueOf(`${MINUS}5+2`), -3);
-check('unary product', valueOf(`12${TIMES}${MINUS}3`), -36);
-check('fraction', valueOf(`1${DIVIDE}3`), 0.333333333333);
-check('div zero', valueOf(`5${DIVIDE}0`), 'Cannot divide by zero');
-check('mixed percent', valueOf(`8+2${TIMES}50%`), 9);
-=======
 check('percent after additive chain', valueOf('100+50+10%'), 165);
 check('percent after multiplication', valueOf(`2${TIMES}3+10%`), 6.6);
 check('chained percent', valueOf('100+10%+10%'), 121);
@@ -99,17 +83,13 @@ check('log 100', valueOf('log(100)'), 2);
 check('undefined tangent rejected', evaluate('tan(90)', { angleMode: 'DEG' }).error, 'Tangent is undefined at this angle');
 check('invalid logarithm rejected', valueOf('ln(0)'), 'Natural logarithm requires a positive number');
 check('invalid inverse trig rejected', valueOf('asin(2)'), 'asin input must be between −1 and 1');
->>>>>>> 8a9fbd8 (initial commit)
 
 check('preview trailing op', previewExpression('12+').value, 12);
 check('plain negative', formatPlain(-12.5), `${MINUS}12.5`);
 check('display grouped', formatDisplay(1234.5), '1,234.5');
-<<<<<<< HEAD
-=======
 check('large integer display', formatDisplay(9999999999999), '9,999,999,999,999');
 check('tiny result display', formatDisplay(0.00000000000001), '0.00000000000001');
 check('scientific display formatting', formatExpression('sqrt(25)+asin(0.5)'), '√(25) + sin⁻¹(0.5)');
->>>>>>> 8a9fbd8 (initial commit)
 
 let expr = '';
 expr = appendDigit(expr, '1');
@@ -129,8 +109,6 @@ expr = appendDot(expr);
 check('one dot', expr, '12.');
 check('no leading zeros', appendDigit('0', '5'), '5');
 check('operator replace', appendOperator('12+', TIMES), `12${TIMES}`);
-<<<<<<< HEAD
-=======
 check('keyboard negative after multiply', appendOperator(`5${TIMES}`, MINUS), `5${TIMES}${MINUS}`);
 check('negative product', valueOf(`5${TIMES}${MINUS}3`), -15);
 check('function input wraps value', appendFunction('25', 'sqrt'), 'sqrt(25)');
@@ -140,7 +118,6 @@ check('constant after value multiplies', appendConstant('2', 'π'), `2${TIMES}π
 check('factorial input', appendFactorial('5'), '5!');
 check('parenthesis insertion', appendParenthesis('2+', '('), '2+(');
 check('parenthesis closure', expressionToEvaluate('2×(3+4'), '2×(3+4)');
->>>>>>> 8a9fbd8 (initial commit)
 check('dot then operator', appendOperator('12.', '+'), '12+');
 check('dangling sign blocks operator', appendOperator(`12${TIMES}${MINUS}`, '+'), `12${TIMES}${MINUS}`);
 check('second percent ignored', appendPercent('50%'), '50%');
